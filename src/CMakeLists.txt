@@ -14,7 +14,11 @@ set(sources
     ${CMAKE_CURRENT_SOURCE_DIR}/umka_vm.c)
 add_library(umka_lib ${sources})
 target_compile_definitions(umka_lib PRIVATE UMKA_BUILD UMKA_EXT_LIBS)
-target_include_directories(umka_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(
+    umka_lib
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 if(LINUX)
     target_link_libraries(umka_lib PUBLIC m)
 endif()
@@ -31,26 +35,26 @@ set_target_properties(
     PROPERTIES
         BUILD_RPATH "$ORIGIN:$ORIGIN/../lib" INSTALL_RPATH
         "$ORIGIN:$ORIGIN/../lib")
-target_sources(umka_exe PRIVATE ${sources} ${CMAKE_CURRENT_SOURCE_DIR}/umka.c)
+target_sources(umka_exe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/umka.c)
 target_compile_definitions(umka_exe PRIVATE UMKA_BUILD UMKA_EXT_LIBS)
 target_link_libraries(umka_exe PRIVATE umka_lib)
 
-include(GNUInstallDirs)
-install(
-    DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
-    FILES_MATCHING
-    PATTERN "*.h"
-)
-set_target_properties(umka_lib PROPERTIES OUTPUT_NAME umka)
 install(
     TARGETS umka_lib
-    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    EXPORT umka-targets
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-set_target_properties(umka_exe PROPERTIES OUTPUT_NAME umka)
-install(TARGETS umka_exe RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-configure_file(${CMAKE_SOURCE_DIR}/packaging/umka.pc.in umka.pc @ONLY)
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+
 install(
-    FILES ${CMAKE_CURRENT_BINARY_DIR}/umka.pc
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+    PACKAGE_INFO umka
+    EXPORT umka-targets
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cps/umka)
+
+file(GLOB UMKA_PUBLIC_HEADERS
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
+)
+install(
+    FILES ${UMKA_PUBLIC_HEADERS}
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/umka
+)
