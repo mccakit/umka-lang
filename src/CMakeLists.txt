@@ -12,35 +12,38 @@ set(sources
     ${CMAKE_CURRENT_SOURCE_DIR}/umka_stmt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/umka_types.c
     ${CMAKE_CURRENT_SOURCE_DIR}/umka_vm.c)
-add_library(umka_lib ${sources})
-target_compile_definitions(umka_lib PRIVATE UMKA_BUILD UMKA_EXT_LIBS)
+add_library(umka_library)
+set_target_properties(umka_library PROPERTIES OUTPUT_NAME "umka" EXPORT_NAME "library")
+target_sources(umka_library PRIVATE ${sources})
+target_compile_definitions(umka_library PRIVATE UMKA_BUILD UMKA_EXT_LIBS)
 target_include_directories(
-    umka_lib
+    umka_library
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 if(LINUX)
-    target_link_libraries(umka_lib PUBLIC m)
+    target_link_libraries(umka_library PUBLIC m)
 endif()
 add_custom_command(
-    TARGET umka_lib
+    TARGET umka_library
     POST_BUILD
     COMMAND
-        ${CMAKE_COMMAND} -E copy $<TARGET_FILE:umka_lib>
+        ${CMAKE_COMMAND} -E copy $<TARGET_FILE:umka_library>
         ${CMAKE_CURRENT_BINARY_DIR})
 
-add_executable(umka_exe)
+add_executable(umka_interpreter)
+set_target_properties(umka_interpreter PROPERTIES OUTPUT_NAME "umka" EXPORT_NAME "interpreter")
 set_target_properties(
-    umka_exe
+    umka_interpreter
     PROPERTIES
         BUILD_RPATH "$ORIGIN:$ORIGIN/../lib" INSTALL_RPATH
         "$ORIGIN:$ORIGIN/../lib")
-target_sources(umka_exe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/umka.c)
-target_compile_definitions(umka_exe PRIVATE UMKA_BUILD UMKA_EXT_LIBS)
-target_link_libraries(umka_exe PRIVATE umka_lib)
+target_sources(umka_interpreter PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/umka.c)
+target_compile_definitions(umka_interpreter PRIVATE UMKA_BUILD UMKA_EXT_LIBS)
+target_link_libraries(umka_interpreter PRIVATE umka_library)
 
 install(
-    TARGETS umka_lib
+    TARGETS umka_library umka_interpreter
     EXPORT umka-targets
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -51,10 +54,7 @@ install(
     EXPORT umka-targets
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cps/umka)
 
-file(GLOB UMKA_PUBLIC_HEADERS
-    "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
-)
+file(GLOB UMKA_PUBLIC_HEADERS "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
 install(
     FILES ${UMKA_PUBLIC_HEADERS}
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/umka
-)
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/umka)

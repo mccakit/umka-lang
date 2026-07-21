@@ -7,7 +7,7 @@ file(
     ${CMAKE_CURRENT_BINARY_DIR})
 add_executable(3dcam)
 target_sources(3dcam PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/3dcam/3dcam.c)
-target_link_libraries(3dcam PRIVATE umka_lib PkgConfig::RAYLIB)
+target_link_libraries(3dcam PRIVATE umka_library PkgConfig::RAYLIB)
 add_custom_command(
     TARGET 3dcam
     POST_BUILD
@@ -15,5 +15,5 @@ add_custom_command(
         ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/examples/3dcam/3dcam.um
         ${CMAKE_CURRENT_BINARY_DIR}/3dcam.um
     COMMAND
-        ${CMAKE_COMMAND} -E copy $<TARGET_FILE:umka_lib>
+        ${CMAKE_COMMAND} -E copy $<TARGET_FILE:umka_library>
         ${CMAKE_CURRENT_BINARY_DIR})
