@@ -13,7 +13,7 @@ set(sources
     ${CMAKE_CURRENT_SOURCE_DIR}/umka_types.c
     ${CMAKE_CURRENT_SOURCE_DIR}/umka_vm.c)
 add_library(umka_library)
-set_target_properties(umka_library PROPERTIES OUTPUT_NAME "umka" EXPORT_NAME "library")
+set_target_properties(umka_library PROPERTIES OUTPUT_NAME "umka" EXPORT_NAME "c_library")
 target_sources(umka_library PRIVATE ${sources})
 target_compile_definitions(umka_library PRIVATE UMKA_BUILD UMKA_EXT_LIBS)
 target_include_directories(
