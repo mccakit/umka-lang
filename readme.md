@@ -1,6 +1,6 @@
 # Umka Unoffical CMake Port
 
-This branch provides CMake build system support and packaging via CPS. CMake 4.4 and later is required, ninja is recommended for building.
+This branch provides CMake build system support and packaging via CPS. CMake 4.4.2 and later is required, ninja is recommended for building.
 
 Building:
 
@@ -21,7 +21,7 @@ cmake --build build
 ```cmake
 find_package(umka)
 ## Link the library
-target_link_libraries($PROJECT PRIVATE umka::library)
+target_link_libraries($PROJECT PRIVATE umka::c_library)
 ## Run the interpreter
 add_custom_target(run
     COMMAND
